@@ -1,29 +1,16 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
-import { useLocation, Link } from "react-router-dom";
-import { FaBars, FaTimes, FaPhoneAlt } from "react-icons/fa";
+import { FaBars, FaTimes, FaUserAlt } from "react-icons/fa";
 import Logo from "../../assets/img/KopegtelMlg_Logo.png";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isScrolled300, setIsScrolled300] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
-  const location = useLocation();
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
 
-  /* =====================
-     Resize & Scroll Logic
-  ====================== */
   useEffect(() => {
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 768);
-    };
-
-    const handleScroll = () => {
-      if (!isDesktop) return;
-      setIsScrolled(window.scrollY > 0);
-      setIsScrolled300(window.scrollY >= 280);
-    };
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("scroll", handleScroll);
@@ -32,152 +19,84 @@ const Navbar = () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [isDesktop]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-    setIsOpen(false);
-  }, [location]);
-
-  /* =====================
-     Wrapper Styles
-  ====================== */
-  const desktopWrapper = `
-    fixed left-1/2 -translate-x-1/2 z-50
-    transition-all duration-500 ease-out
-    ${
-      isScrolled
-        ? "w-5/8 mt-5 py-3 rounded-full scale-95 shadow-lg"
-        : "w-full py-4 scale-100"
-    }
-  `;
-
-  const mobileWrapper = `
-    fixed top-0 left-0 w-full z-50
-    transition-colors duration-300
-    py-4
-  `;
-
-  const baseBg = isScrolled300
-    ? "bg-slate-700 text-white"
-    : "bg-white text-slate-800";
+  }, []);
 
   return (
     <>
       <nav
-        className={`${isDesktop ? desktopWrapper : mobileWrapper} ${baseBg}`}
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 px-4 lg:px-12 ${
+          isScrolled ? "py-4" : "py-6"
+        }`}
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex items-center justify-between w-full">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
+          <a href="#beranda" className="flex-shrink-0">
             <img
               src={Logo}
               alt="Kopegtel Malang"
-              className={`transition-all duration-300 ${
-                isDesktop && isScrolled ? "h-8" : "h-10"
-              }`}
+              className="h-10 lg:h-12 bg-white/20 backdrop-blur-sm p-1 rounded-full"
             />
-          </Link>
+          </a>
 
-          {/* Desktop Menu */}
+          {/* Menu Desktop */}
           {isDesktop && (
-            <div className="flex items-center gap-8 text-sm font-medium">
+            // PERUBAHAN DI SINI: Mengganti bg-white/20 menjadi bg-black/40 dan menyesuaikan bordernya
+            <div className="hidden lg:flex items-center gap-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 shadow-sm">
               {menuItems.map((item) => (
-                <NavItem
-                  key={item.to}
-                  to={item.to}
-                  isScrolled300={isScrolled300}
-                >
+                <NavItem key={item.id} href={item.id}>
                   {item.label}
                 </NavItem>
               ))}
             </div>
           )}
 
-          {/* Actions */}
-          <div className="flex items-center gap-4">
-            {/* Desktop Contact */}
-            {isDesktop && (
-              <Link
-                to="/contact"
-                className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-all
-                  ${
-                    isScrolled300
-                      ? "border-white hover:bg-white hover:text-slate-700"
-                      : "border-slate-800 hover:bg-slate-800 hover:text-white"
-                  }
-                `}
-              >
-                <FaPhoneAlt size={14} />
-                Contact
-              </Link>
-            )}
-
-            {/* Mobile Toggle */}
-            {!isDesktop && (
+          {/* Tombol Kontak & Profil */}
+          <div className="flex items-center gap-3">
+            {isDesktop ? (
+              <>
+                <a
+                  href="#kontak"
+                  className="bg-[#710014] hover:bg-red-900 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition shadow-lg"
+                >
+                  Kontak Kami
+                </a>
+                <a
+                  href="/profile"
+                  className="bg-[#710014] hover:bg-red-900 text-white p-3 rounded-full transition shadow-lg flex items-center justify-center"
+                >
+                  <FaUserAlt size={16} />
+                </a>
+              </>
+            ) : (
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                aria-label="Toggle Menu"
-                className={`transition-colors ${
-                  isScrolled300 ? "text-white" : "text-slate-700"
-                }`}
+                className="text-white bg-[#710014] p-2 rounded-full"
               >
-                {isOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
+                {isOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
               </button>
             )}
           </div>
         </div>
       </nav>
 
-      {/* Mobile Overlay */}
-      {!isDesktop && isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      {/* Mobile Dropdown */}
+      {/* Menu Mobile */}
       {!isDesktop && (
         <div
-          className={`
-            fixed top-[72px] left-0 w-full z-50
-            transition-all duration-300 ease-out
-            ${
-              isOpen
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 -translate-y-4 pointer-events-none"
-            }
-            ${baseBg}
-            shadow-lg
-          `}
+          className={`fixed top-0 left-0 w-full h-screen bg-slate-900/95 backdrop-blur-md z-40 transition-transform duration-300 pt-24 px-6 ${
+            isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
         >
-          <div className="flex flex-col gap-2 px-6 py-4 text-sm font-medium">
+          <div className="flex flex-col gap-4 text-center">
             {menuItems.map((item) => (
-              <NavItem
-                key={item.to}
-                to={item.to}
+              <a
+                key={item.id}
+                href={item.id}
                 onClick={() => setIsOpen(false)}
-                isScrolled300={isScrolled300}
+                className="text-white text-lg font-medium py-2 border-b border-slate-700/50 hover:bg-white/10 rounded-lg"
               >
                 {item.label}
-              </NavItem>
+              </a>
             ))}
-
-            <Link
-              to="/contact"
-              onClick={() => setIsOpen(false)}
-              className={`mt-2 flex items-center justify-center gap-2 px-5 py-2 border rounded-lg transition
-                ${
-                  isScrolled300
-                    ? "border-white hover:bg-white hover:text-slate-700"
-                    : "border-slate-700 hover:bg-slate-700 hover:text-white"
-                }
-              `}
-            >
-              <FaPhoneAlt />
-              Contact Us
-            </Link>
           </div>
         </div>
       )}
@@ -185,43 +104,32 @@ const Navbar = () => {
   );
 };
 
-/* =====================
-   Menu Items
-===================== */
+/* Menu disesuaikan menggunakan anchor (#) agar bisa scroll */
 const menuItems = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/services", label: "Services" },
-  { to: "/projects", label: "Projects" },
-  { to: "/awards", label: "Awards" },
-  { to: "/products", label: "Products" },
-  { to: "/blog", label: "Blog" },
+  { id: "#beranda", label: "Beranda" },
+  { id: "#tentang-kami", label: "Tentang Kami" },
+  { id: "#layanan", label: "Layanan" },
+  { id: "#projek", label: "Projek" },
+  { id: "#penghargaan", label: "Penghargaan" },
+  { id: "#produk", label: "Produk dan Jasa" },
+  { id: "#blog", label: "Blog" },
 ];
 
-const NavItem = ({ to, children, onClick, isScrolled300 }) => (
-  <Link
-    to={to}
-    onClick={onClick}
-    className={`
-      relative px-3 py-2 transition-all
-      after:absolute after:left-1/2 after:bottom-0 after:h-[2px] after:w-0
-      after:transition-all after:duration-300 hover:after:w-full hover:after:left-0
-      ${
-        isScrolled300
-          ? "text-white hover:text-gray-300 after:bg-white"
-          : "text-slate-700 hover:text-slate-900 after:bg-slate-700"
-      }
-    `}
+/* =========================================
+   INI BAGIAN YANG KITA UBAH DESAINNYA
+========================================= */
+const NavItem = ({ href, children }) => (
+  <a
+    href={href}
+    className="text-white text-sm font-medium px-4 py-2 rounded-full transition-all duration-300 hover:bg-white/30 hover:shadow-sm"
   >
     {children}
-  </Link>
+  </a>
 );
 
 NavItem.propTypes = {
-  to: PropTypes.string.isRequired,
+  href: PropTypes.string.isRequired,
   children: PropTypes.node.isRequired,
-  onClick: PropTypes.func,
-  isScrolled300: PropTypes.bool.isRequired,
 };
 
 export default Navbar;
